@@ -1,0 +1,46 @@
+
+<div class="login-container">
+
+  <div class="login-card">
+
+    <div class="logo">Connect<span>Hub</span></div>
+
+    <h2>Welcome Back!</h2>
+    <p class="subtitle">Connect with people around you.</p>
+
+    <form (ngSubmit)="onLogin()">
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          required>
+      </div>
+@if (error) {
+  <p class="error-message">{{ error }}</p>
+}
+      <button type="submit">Login</button>
+
+    </form>
+
+    <p class="register-text">
+      Don't have an account?
+      <a routerLink="/register">Create Account</a>
+    </p>
+
+  </div>
+
+</div>

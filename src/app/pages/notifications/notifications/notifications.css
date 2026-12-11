@@ -1,0 +1,290 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  color: #edf4ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.notification-page {
+  min-height: 100vh;
+  background: #090e1a;
+}
+
+/* NAVBAR */
+
+.navbar {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111a2b;
+  border-bottom: 1px solid rgba(148, 173, 211, .14);
+}
+
+.brand {
+  color: #edf4ff;
+  text-decoration: none;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.brand span:last-child {
+  color: #4f9cff;
+}
+
+.brand-icon {
+  color: #4f9cff;
+  margin-right: 7px;
+}
+
+.home-btn {
+  color: #c5d5ec;
+  text-decoration: none;
+  background: #1d2b43;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.home-btn:hover {
+  background: #293c5b;
+}
+
+/* MAIN */
+
+.notification-container {
+  width: min(900px, 92%);
+  margin: 45px auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.page-header h1 {
+  font-size: 30px;
+  margin: 0 0 8px;
+  color: #edf4ff;
+}
+
+.page-header p {
+  color: #91a7c4;
+  margin: 0;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.unread-count {
+  background: rgba(79, 156, 255, .14);
+  color: #70b2ff;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mark-all-btn {
+  border: none;
+  background: #347fdf;
+  color: white;
+  padding: 11px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.mark-all-btn:hover {
+  background: #4b96f5;
+}
+
+.mark-all-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* LIST */
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.notification-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px;
+  background: #111a2b;
+  border: 1px solid rgba(148, 173, 211, .13);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.notification-card:hover {
+  background: #172238;
+  transform: translateY(-2px);
+}
+
+.notification-card.unread {
+  background: #14243b;
+  border-color: rgba(79, 156, 255, .38);
+}
+
+.notification-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1d2b43;
+  font-size: 21px;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-content h3 {
+  color: #edf4ff;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.notification-content p {
+  color: #91a7c4;
+  font-size: 12px;
+  margin: 0;
+}
+
+.notification-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.new-dot {
+  width: 10px;
+  height: 10px;
+  background: #4f9cff;
+  border-radius: 50%;
+}
+
+.read-label {
+  color: #7f93ad;
+  font-size: 12px;
+}
+
+/* EMPTY */
+
+.empty-notifications {
+  text-align: center;
+  background: #111a2b;
+  border: 1px solid rgba(148, 173, 211, .13);
+  border-radius: 15px;
+  padding: 65px 20px;
+}
+
+.empty-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.empty-notifications h2 {
+  color: #edf4ff;
+  font-size: 21px;
+}
+
+.empty-notifications p {
+  color: #91a7c4;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.empty-notifications a {
+  display: inline-block;
+  margin-top: 12px;
+  background: #347fdf;
+  color: white;
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+}
+
+.status-message {
+  padding: 25px;
+  text-align: center;
+  color: #91a7c4;
+  background: #111a2b;
+  border-radius: 12px;
+}
+
+.status-message.error {
+  color: #ff7777;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+  .navbar {
+    padding: 0 4%;
+    height: 68px;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .notification-container {
+    margin: 28px auto;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .notification-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .notification-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+
+  .notification-content h3 {
+    font-size: 13px;
+  }
+
+}

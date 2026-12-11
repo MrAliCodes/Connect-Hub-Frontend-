@@ -1,0 +1,263 @@
+
+<div class="explore-page">
+
+  <!-- TOP NAVBAR -->
+  <header class="explore-navbar">
+
+    <div class="brand">
+      <div class="brand-icon">✦</div>
+      <span>Connect<span class="brand-highlight">Hub</span></span>
+    </div>
+
+    <div class="top-search">
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Search videos, music, gaming..."
+        (keyup.enter)="searchVideos()"
+      />
+
+      <button
+        (click)="searchVideos()"
+        [disabled]="loading">
+        ⌕
+      </button>
+
+    </div>
+
+    <a routerLink="/home" class="back-home">
+      ← Back to Home
+    </a>
+
+  </header>
+
+  <main class="explore-content">
+
+    <!-- HERO -->
+    <section class="explore-hero">
+
+      <div class="hero-content">
+
+        <span class="hero-tag">✦ DISCOVER SOMETHING NEW</span>
+
+        <h1>
+          Explore the <span>World</span>
+        </h1>
+
+        <p>
+          Discover videos, music and amazing content with ConnectHub.
+        </p>
+
+        <button
+          class="hero-button"
+          (click)="searchCategory('Music')">
+          Start Exploring →
+        </button>
+
+      </div>
+
+      <div class="hero-decoration">
+        <div class="neon-circle">▶</div>
+      </div>
+
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="category-section">
+
+      <div class="section-heading">
+        <h2>Discover Categories</h2>
+        <span>Explore your interests</span>
+      </div>
+
+      <div class="category-list">
+
+        <button
+          *ngFor="let category of categories"
+          (click)="searchCategory(category)"
+          [class.active]="searchText === category ||
+            (category === 'All' && !searchText)">
+
+          {{ category }}
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- LOADING -->
+    <div class="loading" *ngIf="loading">
+
+      <div class="spinner"></div>
+
+      <p>Discovering amazing videos...</p>
+
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- VIDEOS -->
+    <section class="videos-section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Explore Videos</h2>
+          <span>Discover trending content</span>
+        </div>
+
+        <span class="video-count">
+          {{ videos.length }} Videos
+        </span>
+
+      </div>
+
+      <div class="video-grid">
+
+        <div
+          class="video-card"
+          *ngFor="let video of videos"
+          (click)="playVideo(video)">
+
+          <div class="thumbnail">
+
+            <img
+              [src]="video.thumbnail"
+              [alt]="video.title"
+              loading="lazy">
+
+            <div class="thumbnail-overlay">
+              <span>▶</span>
+            </div>
+
+          </div>
+
+          <div class="video-info">
+
+            <h3>{{ video.title }}</h3>
+
+            <p>{{ video.channelTitle }}</p>
+
+            <small>
+              {{ video.publishedAt | date:'mediumDate' }}
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- EMPTY STATE -->
+    <div
+      class="empty-state"
+      *ngIf="!loading && !errorMessage && videos.length === 0">
+
+      <div class="empty-icon">✦</div>
+
+      <h2>Welcome to ConnectHub Explore</h2>
+
+      <p>
+        Search your favourite videos and discover amazing content.
+      </p>
+
+    </div>
+
+    <!-- LOAD MORE -->
+    <div
+      class="load-more"
+      *ngIf="nextPageToken && videos.length > 0">
+
+      <button
+        (click)="loadMore()"
+        [disabled]="loading">
+        Load More Videos →
+      </button>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="explore-footer">
+
+      <span>✦ ConnectHub</span>
+
+      <p>Discover • Connect • Explore</p>
+
+    </footer>
+
+  </main>
+
+  <!-- CENTER POPUP VIDEO PLAYER -->
+  <div
+    class="video-modal"
+    *ngIf="selectedVideo"
+    (click)="closePlayer()">
+
+    <div
+      class="video-modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Video player"
+      (click)="$event.stopPropagation()">
+
+      <!-- PLAYER HEADER -->
+      <div class="modal-header">
+
+        <div class="modal-title">
+
+          <div class="modal-icon">▶</div>
+
+          <div>
+            <span>NOW PLAYING</span>
+            <h2>{{ selectedVideo.title }}</h2>
+          </div>
+
+        </div>
+
+        <button
+          class="modal-close"
+          (click)="closePlayer()"
+          aria-label="Close video player">
+          ✕
+        </button>
+
+      </div>
+
+      <!-- VIDEO -->
+      <div class="modal-video-frame">
+
+        <iframe
+          [src]="getEmbedUrl(selectedVideo.videoId)"
+          title="ConnectHub Video Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
+
+      </div>
+
+      <!-- VIDEO DETAILS -->
+      <div class="modal-video-details">
+
+        <div class="channel-avatar">✦</div>
+
+        <div>
+          <h3>{{ selectedVideo.channelTitle }}</h3>
+          <p>Playing on ConnectHub</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

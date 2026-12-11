@@ -1,0 +1,713 @@
+<div class="profile-container">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a routerLink="/home" class="brand">
+      <span class="brand-icon">✦</span>
+      Connect<span>Hub</span>
+    </a>
+
+    <a routerLink="/home" class="home-btn">
+      ← Back to Home
+    </a>
+  </nav>
+
+  <main class="profile-content">
+
+    <!-- LOADING -->
+    <div class="loading-box" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading profile...</p>
+    </div>
+
+    <!-- PROFILE CARD -->
+    <div class="profile-card" *ngIf="profile && !loading">
+
+      <!-- COVER PHOTO -->
+      <div
+        class="cover"
+        [style.backgroundImage]="profile.coverPhoto
+          ? 'url(' + getMediaUrl(profile.coverPhoto) + ')'
+          : 'linear-gradient(135deg, #160b2e, #5214a8, #0879ed)'">
+
+        <div class="cover-shade"></div>
+
+        <label class="cover-upload">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            [disabled]="uploadingCover"
+            (change)="onCoverSelected($event)">
+
+          <span>
+            {{ uploadingCover ? 'Uploading...' : '📷 Change Cover Photo' }}
+          </span>
+        </label>
+
+        <div class="cover-brand" *ngIf="!profile.coverPhoto">
+          CONNECT<span>HUB</span>
+          <small>CONNECT • SHARE • GROW</small>
+        </div>
+      </div>
+
+      <!-- PROFILE HEADER -->
+      <div class="profile-header">
+
+        <div class="avatar-wrapper">
+
+          <div
+            class="avatar"
+            [class.story-ring]="hasActiveStory"
+            [class.clickable-avatar]="hasActiveStory"
+            (click)="hasActiveStory ? openStoryViewer() : null"
+            [title]="hasActiveStory ? 'View Story' : 'Profile Photo'">
+
+            <img
+              *ngIf="picturePreview || profile.profilePicture"
+              [src]="picturePreview || getMediaUrl(profile.profilePicture)"
+              alt="Profile Picture">
+
+            <span *ngIf="!picturePreview && !profile.profilePicture">
+              {{ profile.name?.charAt(0) || 'U' }}
+            </span>
+
+          </div>
+
+          <span class="online-dot"></span>
+        </div>
+
+        <div class="profile-details">
+          <h2>{{ profile.name }}</h2>
+
+          <p class="username">
+            @{{ profile.username }}
+          </p>
+
+          <p class="bio">
+            {{ profile.bio || 'No bio added yet.' }}
+          </p>
+
+          <p class="joined">
+            📅 Joined {{ profile.createdAt | date:'mediumDate' }}
+          </p>
+        </div>
+
+        <button
+          class="edit-btn"
+          *ngIf="!editMode"
+          type="button"
+          (click)="enableEdit()">
+          ✎ Edit Profile
+        </button>
+
+      </div>
+
+     <!-- STATISTICS -->
+<div class="stats">
+
+  <!-- POSTS -->
+  <div class="stat-item">
+    <h3>{{ profile.postsCount ?? posts.length }}</h3>
+    <p>Posts</p>
+  </div>
+
+   <!-- FOLLOWING -->
+  <div class="stat-item">
+    <h3>{{ profile.followingCount || 0 }}</h3>
+    <p>Following</p>
+  </div>
+
+ <!-- FOLLOWERS -->
+  <div class="stat-item">
+    <h3>{{ profile.followersCount || 0 }}</h3>
+    <p>Followers</p>
+  </div>
+
+  <!-- TOTAL LIKES -->
+  <div class="stat-item">
+    <h3>{{ totalLikes }}</h3>
+    <p>Total Likes</p>
+  </div>
+
+ 
+ 
+
+</div>
+      <!-- PROFILE PHOTO UPLOAD -->
+      <div class="picture-upload">
+
+        <div class="upload-heading">
+          <h3>Profile Photo</h3>
+          <p>Update your profile picture</p>
+        </div>
+
+        <label class="file-label">
+          ＋ Choose New Picture
+
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="selectProfilePicture($event)">
+        </label>
+
+        <!-- MY STATUS -->
+        <div class="profile-status-upload">
+
+          <h3>My Status</h3>
+
+          <p>
+            Share a photo or video that disappears after 24 hours.
+          </p>
+
+          <label class="file-label">
+            + Add Status
+
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+              (change)="onProfileStorySelected($event)">
+          </label>
+
+          <!-- STORY PREVIEW -->
+          <div *ngIf="storyPreview" class="profile-story-preview">
+
+            <img
+              *ngIf="storyFile?.type?.startsWith('image/')"
+              [src]="storyPreview"
+              alt="Status preview">
+
+            <video
+              *ngIf="storyFile?.type?.startsWith('video/')"
+              [src]="storyPreview"
+              controls
+              playsinline>
+            </video>
+
+            <div>
+              <button
+                type="button"
+                class="upload-btn"
+                [disabled]="storyUploading"
+                (click)="uploadProfileStory()">
+
+                {{ storyUploading ? 'Uploading...' : 'Share Status' }}
+
+              </button>
+
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="clearProfileStory()">
+
+                Cancel
+
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- PROFILE PICTURE PREVIEW -->
+        <div *ngIf="picturePreview" class="picture-preview">
+
+          <img
+            [src]="picturePreview"
+            alt="New profile picture">
+
+          <div class="preview-actions">
+
+            <button
+              type="button"
+              class="upload-btn"
+              [disabled]="uploadingPicture"
+              (click)="uploadProfilePicture()">
+
+              {{ uploadingPicture ? 'Uploading...' : 'Save Picture' }}
+
+            </button>
+
+            <button
+              type="button"
+              class="remove-btn"
+              (click)="clearPicturePreview()">
+
+              Cancel
+
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="success-message" *ngIf="message">
+      ✓ {{ message }}
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div class="edit-card" *ngIf="editMode">
+
+      <div class="edit-heading">
+        <h2>Edit Profile</h2>
+        <p>Update your personal information</p>
+      </div>
+
+      <label>Name</label>
+
+      <input
+        type="text"
+        [(ngModel)]="form.name"
+        placeholder="Enter your name">
+
+      <label>Username</label>
+
+      <input
+        type="text"
+        [(ngModel)]="form.username"
+        placeholder="Enter username">
+
+      <label>Bio</label>
+
+      <textarea
+        rows="3"
+        maxlength="160"
+        [(ngModel)]="form.bio"
+        placeholder="Write something about yourself">
+      </textarea>
+
+      <div class="form-buttons">
+
+        <button
+          class="save-btn"
+          type="button"
+          (click)="saveProfile()">
+          Save Changes
+        </button>
+
+        <button
+          class="cancel-btn"
+          type="button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- MY POSTS -->
+    <section class="posts-section">
+
+      <div class="posts-heading">
+
+        <div>
+          <span class="section-tag">
+            YOUR ACTIVITY
+          </span>
+
+          <h2>My Posts</h2>
+
+          <p>Your photos, videos and shared moments</p>
+        </div>
+
+        <span class="post-count">
+          {{ posts.length }} Posts
+        </span>
+
+      </div>
+
+      <!-- POSTS GRID -->
+      <div class="posts-grid">
+
+        <div
+          class="post-tile"
+          *ngFor="let post of posts">
+
+          <!-- IMAGE POST -->
+          <img
+            *ngIf="post.imageUrl && !isVideo(post)"
+            [src]="getMediaUrl(post.imageUrl)"
+            alt="Post"
+            class="tile-media clickable-media"
+            (click)="openMedia(post)">
+
+          <!-- VIDEO POST -->
+          <video
+            *ngIf="post.imageUrl && isVideo(post)"
+            class="tile-media clickable-media"
+            [src]="getMediaUrl(post.imageUrl)"
+            preload="metadata"
+            playsinline
+            (click)="openMedia(post)">
+          </video>
+
+          <!-- VIDEO PLAY ICON -->
+          <div
+            class="video-play-icon"
+            *ngIf="post.imageUrl && isVideo(post)"
+            (click)="openMedia(post)">
+            ▶
+          </div>
+
+          <!-- TEXT POST -->
+          <div
+            class="text-post"
+            *ngIf="!post.imageUrl">
+
+            <span class="text-post-icon">✦</span>
+            <p>{{ post.content }}</p>
+
+          </div>
+
+          <!-- POST OVERLAY -->
+          <div class="post-overlay">
+
+            <div class="post-top">
+
+              <span class="post-type">
+                {{ isVideo(post) ? '▶ VIDEO' : '✦ POST' }}
+              </span>
+
+              <button
+                class="delete-btn"
+                type="button"
+                title="Delete Post"
+                (click)="deletePost(post.id)">
+                ⋮
+              </button>
+
+            </div>
+
+            <div class="post-bottom">
+
+              <p class="post-caption">
+                {{ post.content }}
+              </p>
+
+              <small>
+                {{ post.createdAt | date:'mediumDate' }}
+              </small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- EMPTY POSTS -->
+      <div class="empty" *ngIf="posts.length === 0">
+
+        <div class="empty-icon">✦</div>
+
+        <h3>No Posts Yet</h3>
+
+        <p>
+          Your posts will appear here when you share something.
+        </p>
+
+        <a routerLink="/home">
+          Create Your First Post
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FULL SCREEN MEDIA VIEWER -->
+  <div
+    class="media-modal"
+    *ngIf="selectedMedia"
+    (click)="closeMedia()">
+
+    <button
+      class="media-close"
+      type="button"
+      (click)="$event.stopPropagation(); closeMedia()">
+      ✕
+    </button>
+
+    <div
+      class="media-viewer"
+      (click)="$event.stopPropagation()">
+
+      <img
+        *ngIf="!selectedMedia.video"
+        [src]="selectedMedia.url"
+        alt="Full Screen Image">
+
+      <video
+        *ngIf="selectedMedia.video"
+        [src]="selectedMedia.url"
+        controls
+        autoplay
+        playsinline
+        preload="auto">
+      </video>
+
+      <p *ngIf="selectedMedia.content">
+        {{ selectedMedia.content }}
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- STORY VIEWER -->
+  <div
+    class="story-modal"
+    *ngIf="selectedStory"
+    (click)="closeStoryViewer()">
+
+    <!-- STORY REPLIES -->
+<div
+  class="story-replies-section"
+  *ngIf="selectedStory.userId == profile?.id ||
+         selectedStory.userId == profile?.Id">
+
+  <button
+    type="button"
+    class="story-replies-toggle"
+    (click)="loadStoryReplies(selectedStory)">
+
+    💬 Story Replies ({{ storyReplies.length }})
+
+  </button>
+
+  <div
+    class="story-replies-list"
+    *ngIf="showStoryReplies">
+
+    <h3>Replies to your status</h3>
+
+    <p *ngIf="storyRepliesLoading">
+      Loading replies...
+    </p>
+
+    <p *ngIf="!storyRepliesLoading && storyReplies.length === 0">
+      No replies yet.
+    </p>
+
+    <div
+      class="story-reply-item"
+      *ngFor="let reply of storyReplies">
+
+      <img
+        *ngIf="reply.profilePicture"
+        [src]="getMediaUrl(reply.profilePicture)"
+        alt="User">
+
+      <div class="story-reply-user">
+
+        <strong>
+          {{ reply.name || reply.username }}
+        </strong>
+
+        <small>
+          @{{ reply.username }}
+        </small>
+
+        <p *ngIf="reply.message">
+          {{ reply.message }}
+        </p>
+
+        <strong
+          class="reply-emoji"
+          *ngIf="reply.emoji">
+
+          {{ reply.emoji }}
+
+        </strong>
+
+        <small>
+          {{ reply.createdAt | date:'short' }}
+        </small>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+    <div
+      class="story-viewer"
+      (click)="$event.stopPropagation()">
+
+      <!-- CLOSE BUTTON -->
+      <button
+        type="button"
+        class="story-close"
+        (click)="$event.stopPropagation(); closeStoryViewer()">
+        ✕
+      </button>
+
+      <!-- STORY HEADER -->
+      <div class="story-header">
+
+        <img
+          *ngIf="selectedStory.profilePicture"
+          [src]="getMediaUrl(selectedStory.profilePicture)"
+          alt="Story user">
+
+        <div class="story-header-info">
+
+          <strong>
+            {{ selectedStory.name || selectedStory.username || 'User' }}
+          </strong>
+
+          <small>
+            {{ selectedStory.createdAt | date:'shortTime' }}
+          </small>
+
+        </div>
+
+        <button
+          *ngIf="selectedStory.userId == profile?.id ||
+                 selectedStory.userId == profile?.Id"
+          type="button"
+          class="story-delete"
+          (click)="deleteCurrentStory()">
+
+          Delete
+
+        </button>
+
+      </div>
+
+      <!-- STORY IMAGE -->
+      <img
+        *ngIf="getStoryMediaType(selectedStory) === 'image'"
+        class="story-media"
+        [src]="getStoryUrl(selectedStory)"
+        alt="Story">
+
+      <!-- STORY VIDEO -->
+      <video
+        *ngIf="getStoryMediaType(selectedStory) === 'video'"
+        class="story-media"
+        [src]="getStoryUrl(selectedStory)"
+        controls
+        autoplay
+        playsinline
+        preload="auto">
+      </video>
+
+      <!-- UNKNOWN MEDIA TYPE -->
+      <div
+        class="story-media-error"
+        *ngIf="!getStoryMediaType(selectedStory)">
+
+        Unable to identify this story's media type.
+
+      </div>
+
+      <!-- STORY VIEWERS -->
+      <div
+        class="story-viewers-section"
+        *ngIf="selectedStory.userId == profile?.id ||
+               selectedStory.userId == profile?.Id">
+
+        <button
+          type="button"
+          class="viewers-toggle"
+          (click)="loadStoryViewers(selectedStory)">
+
+          👁 Viewers ({{ storyViewers.length }})
+
+        </button>
+
+        <div
+          class="viewers-list"
+          *ngIf="showStoryViewers">
+
+          <h3>People who viewed your status</h3>
+
+          <p *ngIf="viewersLoading">
+            Loading viewers...
+          </p>
+
+          <p *ngIf="!viewersLoading && storyViewers.length === 0">
+            No one has viewed this status yet.
+          </p>
+
+          <div
+            class="viewer-item"
+            *ngFor="let viewer of storyViewers">
+
+            <img
+              [src]="viewer.profilePicture
+                ? getMediaUrl(viewer.profilePicture)
+                : 'assets/default-user.png'"
+              alt="Viewer">
+
+            <div class="viewer-info">
+
+              <strong>
+                {{ viewer.name || viewer.username }}
+              </strong>
+
+              <small>
+                @{{ viewer.username }}
+              </small>
+
+              <small>
+                {{ viewer.viewedAt | date:'short' }}
+              </small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- STORY NAVIGATION -->
+      <button
+        *ngIf="currentStoryIndex > 0"
+        type="button"
+        class="story-prev"
+        (click)="previousStory()">
+
+        ‹
+
+      </button>
+
+      <button
+        *ngIf="currentStoryIndex < myStories.length - 1"
+        type="button"
+        class="story-next"
+        (click)="nextStory()">
+
+        ›
+
+      </button>
+
+      <div
+        class="story-counter"
+        *ngIf="myStories.length > 1">
+
+        {{ currentStoryIndex + 1 }} / {{ myStories.length }}
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,598 @@
+
+<div class="chat-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <h2>Connect<span>Hub</span></h2>
+    </div>
+
+    <a routerLink="/home" class="back-home">
+      <span>←</span> Back to Home
+    </a>
+  </nav>
+
+  <div class="chat-wrapper">
+    <div class="chat-container">
+
+      <!-- SIDEBAR -->
+      <aside class="chat-sidebar">
+
+        <div class="sidebar-top">
+          <div>
+            <span class="eyebrow">YOUR INBOX</span>
+            <h2>Messages</h2>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="refreshChat()"
+            title="Refresh">
+            ↻
+          </button>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            placeholder="Find a conversation...">
+        </div>
+
+        <!-- RECENT CHATS -->
+        <div class="section-heading">
+          <h3>Recent Chats</h3>
+          <span>{{ filteredConversations.length }}</span>
+        </div>
+
+        <div class="conversation-list">
+
+          <div
+            class="conversation"
+            *ngFor="let user of filteredConversations"
+            [class.active]="selectedUser?.userId === getOtherUserId(user)"
+            (click)="openChat(user)">
+
+            <div class="avatar">
+              {{ getName(user).charAt(0) || 'U' }}
+            </div>
+
+            <div class="conversation-info">
+
+              <div class="conversation-name-row">
+                <h4>{{ getName(user) }}</h4>
+
+                <!-- UNREAD MESSAGE COUNT -->
+                <span
+                  class="unread-badge"
+                  *ngIf="(user.unreadCount ?? user.UnreadCount ?? 0) > 0">
+                  {{ user.unreadCount ?? user.UnreadCount }}
+                </span>
+              </div>
+
+              <p>@{{ getUsername(user) }}</p>
+
+              <small>
+                {{ user.lastMessage ?? user.LastMessage ?? '' }}
+              </small>
+
+            </div>
+          </div>
+
+          <div
+            class="empty-state"
+            *ngIf="filteredConversations.length === 0">
+
+            <span>💬</span>
+            <p>No conversations found</p>
+            <small>Start chatting with someone below.</small>
+          </div>
+
+        </div>
+
+        <!-- DISCOVER PEOPLE -->
+        <div class="people-section">
+
+          <div class="section-heading">
+            <h3>Discover People</h3>
+            <span>{{ filteredUsers.length }}</span>
+          </div>
+
+          <div
+            class="conversation person-item"
+            *ngFor="let user of filteredUsers"
+            [class.active]="selectedUser?.userId === getOtherUserId(user)"
+            (click)="startChat(user)">
+
+            <div class="avatar">
+              {{ getName(user).charAt(0) || 'U' }}
+            </div>
+
+            <div class="conversation-info">
+              <h4>{{ getName(user) }}</h4>
+              <p>@{{ getUsername(user) }}</p>
+            </div>
+
+            <span class="chat-arrow">›</span>
+          </div>
+
+          <div
+            class="empty-state"
+            *ngIf="filteredUsers.length === 0">
+            <p>No people available</p>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- CHAT MAIN -->
+      <main class="chat-main">
+
+        <!-- WELCOME -->
+        <div class="welcome-chat" *ngIf="!selectedUser">
+
+          <div class="welcome-illustration">
+            <span>✉</span>
+          </div>
+
+          <span class="eyebrow">CONNECT • SHARE • CHAT</span>
+
+          <h1>
+            Your conversations,
+            <br>
+            <span>all in one place.</span>
+          </h1>
+
+          <p>
+            Select someone from your contacts
+            and start a conversation.
+          </p>
+
+        </div>
+
+        <ng-container *ngIf="selectedUser">
+
+          <!-- CHAT HEADER -->
+          <div class="chat-header">
+
+            <div class="header-user">
+
+              <div class="avatar large">
+                {{ selectedUser.name?.charAt(0) || 'U' }}
+              </div>
+
+              <div>
+                <h3>{{ selectedUser.name }}</h3>
+                <p>@{{ selectedUser.username }}</p>
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="refreshChat()"
+              title="Refresh">
+              ↻
+            </button>
+
+          </div>
+
+          <div class="chat-date-label">
+            <span>YOUR MESSAGES</span>
+          </div>
+
+          <!-- MESSAGES -->
+          <div class="messages-area" #messagesContainer>
+
+            <!-- LOADING -->
+            <div class="loading" *ngIf="loading">
+              <span class="loader"></span>
+              Loading messages...
+            </div>
+
+            <!-- EMPTY CHAT -->
+            <div
+              class="no-messages"
+              *ngIf="!loading && messages.length === 0">
+
+              <div class="empty-chat-icon">✉</div>
+              <h3>Say hello!</h3>
+              <p>Your conversation starts with a message.</p>
+
+            </div>
+
+            <!-- MESSAGE LIST -->
+            <div
+              class="message-row"
+              *ngFor="let msg of messages"
+              [class.my-message]="isMyMessage(msg)">
+
+              <div class="message-bubble">
+
+                <!-- IMAGE -->
+                <img
+                  *ngIf="isImageMessage(msg) && getMediaUrl(msg)"
+                  class="chat-image"
+                  [src]="getMediaUrl(msg)"
+                  alt="Shared image"
+                  loading="lazy">
+
+                <!-- VIDEO -->
+                <video
+                  *ngIf="isVideoMessage(msg) && getMediaUrl(msg)"
+                  class="chat-video"
+                  [src]="getMediaUrl(msg)"
+                  controls
+                  playsinline
+                  preload="metadata">
+                </video>
+
+                <!-- AUDIO -->
+                <div
+                  class="audio-message"
+                  *ngIf="isAudioMessage(msg) && getMediaUrl(msg)">
+
+                  <div class="audio-title">
+                    🎤 Voice message
+                  </div>
+
+                  <audio
+                    [src]="getMediaUrl(msg)"
+                    controls
+                    preload="metadata">
+                  </audio>
+
+                </div>
+
+                <!-- MESSAGE TEXT / CAPTION -->
+                <p *ngIf="getContent(msg)">
+                  {{ getContent(msg) }}
+                </p>
+
+                <!-- MESSAGE FOOTER -->
+                <div class="message-bottom">
+
+                  <small>
+                    {{ getSentAt(msg) | date:'shortTime' }}
+                  </small>
+
+                  <!-- DELETE OWN MESSAGE -->
+                  <button
+                    *ngIf="isMyMessage(msg)"
+                    type="button"
+                    class="delete-message-btn"
+                    title="Delete my message"
+                    (click)="deleteMessage(msg)">
+                    Delete
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ERROR -->
+          <p class="error-message" *ngIf="error">
+            {{ error }}
+          </p>
+
+          <!-- HIDDEN MEDIA INPUT -->
+          <input
+            #mediaInput
+            type="file"
+            accept="image/*,video/*,audio/*"
+            (change)="onMediaSelected($event)"
+            hidden>
+
+          <!-- MEDIA CAPTION -->
+          <div class="caption-input">
+            <input
+              type="text"
+              [(ngModel)]="mediaCaption"
+              placeholder="Optional media caption...">
+          </div>
+
+          <!-- VOICE RECORDING STATUS -->
+          <div
+            class="voice-recording-bar"
+            *ngIf="isRecordingAudio">
+
+            <span class="recording-dot"></span>
+
+            <span>
+              Recording voice {{ voiceTimeLabel }}
+            </span>
+
+            <button
+              type="button"
+              class="cancel-record-btn"
+              (click)="cancelVoiceRecording()">
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              class="stop-record-btn"
+              (click)="stopVoiceRecording()">
+              Stop & Send
+            </button>
+
+          </div>
+
+          <!-- MESSAGE INPUT -->
+          <div class="message-input">
+
+            <!-- CAMERA -->
+            <button
+              type="button"
+              class="camera-btn"
+              (click)="openCamera()"
+              [disabled]="sending || sendingImage || isRecordingAudio"
+              title="Open camera">
+              📷
+            </button>
+
+            <!-- GALLERY -->
+            <button
+              type="button"
+              class="gallery-btn"
+              (click)="selectMedia()"
+              [disabled]="sending || sendingImage || isRecordingAudio"
+              title="Select photo, video or audio">
+              🖼️
+            </button>
+
+            <!-- VOICE -->
+            <button
+              type="button"
+              class="voice-btn"
+              (click)="startVoiceRecording()"
+              [disabled]="sending || sendingImage || isRecordingAudio"
+              title="Record voice message">
+              🎤
+            </button>
+
+            <!-- TEXT INPUT -->
+            <input
+              type="text"
+              [(ngModel)]="newMessage"
+              placeholder="Write your message..."
+              (keyup.enter)="sendMessage()"
+              [disabled]="sending || sendingImage || isRecordingAudio">
+
+            <!-- SEND -->
+            <button
+              type="button"
+              (click)="sendMessage()"
+              [disabled]="sending || sendingImage || !newMessage.trim()">
+
+              {{ sending ? 'Sending...' : 'Send' }}
+
+            </button>
+
+          </div>
+
+          <div class="input-footer">
+            Messages are private between you and this user.
+
+            <span *ngIf="sendingImage">
+              Uploading media...
+            </span>
+          </div>
+
+        </ng-container>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- CAMERA MODAL -->
+  <div class="camera-overlay" *ngIf="cameraOpen">
+
+    <div class="camera-modal">
+
+      <!-- CAMERA HEADER -->
+      <div class="camera-modal-header">
+
+        <div>
+          <span class="eyebrow">CONNECTHUB CAMERA</span>
+
+          <h2>
+            {{ cameraMode === 'photo' ? 'Capture Photo' : 'Record Video' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="camera-close"
+          (click)="closeCamera()">
+          ✕
+        </button>
+
+      </div>
+
+      <!-- CAMERA MODE SELECTOR -->
+      <div
+        class="camera-mode-tabs"
+        *ngIf="!capturedImage && !capturedVideo">
+
+        <button
+          type="button"
+          [class.active]="cameraMode === 'photo'"
+          (click)="setCameraMode('photo')">
+          📷 Photo
+        </button>
+
+        <button
+          type="button"
+          [class.active]="cameraMode === 'video'"
+          (click)="setCameraMode('video')">
+          🎥 Video
+        </button>
+
+      </div>
+
+      <!-- CAMERA PREVIEW -->
+      <div class="camera-preview">
+
+        <video
+          #cameraVideo
+          *ngIf="!capturedImage && !capturedVideo"
+          autoplay
+          playsinline
+          muted>
+        </video>
+
+        <!-- CAPTURED PHOTO -->
+        <img
+          *ngIf="capturedImage"
+          [src]="capturedImageUrl"
+          alt="Captured photo preview">
+
+        <!-- CAPTURED VIDEO -->
+        <video
+          *ngIf="capturedVideo"
+          [src]="capturedVideoUrl"
+          controls
+          playsinline>
+        </video>
+
+        <div class="camera-loading" *ngIf="cameraLoading">
+          <span class="loader"></span>
+          Opening camera...
+        </div>
+
+        <!-- RECORDING INDICATOR -->
+        <div
+          class="recording-indicator"
+          *ngIf="isRecordingVideo">
+
+          <span class="recording-dot"></span>
+          Recording
+
+        </div>
+
+      </div>
+
+      <!-- CAMERA ACTIONS -->
+      <div
+        class="camera-actions"
+        *ngIf="!capturedImage && !capturedVideo">
+
+        <button
+          type="button"
+          class="switch-camera-btn"
+          (click)="switchCamera()"
+          [disabled]="cameraLoading || isRecordingVideo">
+          🔄 Switch
+        </button>
+
+        <!-- PHOTO CAPTURE -->
+        <button
+          *ngIf="cameraMode === 'photo'"
+          type="button"
+          class="capture-btn"
+          (click)="captureImage()"
+          [disabled]="cameraLoading">
+
+          <span>●</span>
+          Capture
+
+        </button>
+
+        <!-- START VIDEO -->
+        <button
+          *ngIf="cameraMode === 'video' && !isRecordingVideo"
+          type="button"
+          class="capture-btn"
+          (click)="startVideoRecording()"
+          [disabled]="cameraLoading">
+
+          <span>●</span>
+          Start Recording
+
+        </button>
+
+        <!-- STOP VIDEO -->
+        <button
+          *ngIf="cameraMode === 'video' && isRecordingVideo"
+          type="button"
+          class="stop-record-btn"
+          (click)="stopVideoRecording()">
+
+          ■ Stop
+
+        </button>
+
+      </div>
+
+      <!-- PHOTO PREVIEW ACTIONS -->
+      <div
+        class="camera-actions"
+        *ngIf="capturedImage">
+
+        <button
+          type="button"
+          class="retake-btn"
+          (click)="retakeImage()"
+          [disabled]="sendingImage">
+          ↻ Retake
+        </button>
+
+        <button
+          type="button"
+          class="send-photo-btn"
+          (click)="sendCapturedImage()"
+          [disabled]="sendingImage">
+
+          {{ sendingImage ? 'Sending...' : 'Send Photo ➤' }}
+
+        </button>
+
+      </div>
+
+      <!-- VIDEO PREVIEW ACTIONS -->
+      <div
+        class="camera-actions"
+        *ngIf="capturedVideo">
+
+        <button
+          type="button"
+          class="retake-btn"
+          (click)="retakeImage()"
+          [disabled]="sendingImage">
+          ↻ Retake
+        </button>
+
+        <button
+          type="button"
+          class="send-photo-btn"
+          (click)="sendCapturedVideo()"
+          [disabled]="sendingImage">
+
+          {{ sendingImage ? 'Sending...' : 'Send Video ➤' }}
+
+        </button>
+
+      </div>
+
+      <p
+        class="camera-note"
+        *ngIf="!capturedImage && !capturedVideo">
+
+        Allow camera permission. Video recording may also request microphone permission.
+
+      </p>
+
+    </div>
+  </div>
+
+</div>

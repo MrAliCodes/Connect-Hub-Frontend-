@@ -1,0 +1,146 @@
+
+<div class="notification-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+
+    <a routerLink="/home" class="brand">
+      <span class="brand-icon">✦</span>
+      Connect<span>Hub</span>
+    </a>
+
+    <a routerLink="/home" class="home-btn">
+      ← Back to Home
+    </a>
+
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="notification-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+
+      <div>
+        <h1>Notifications</h1>
+        <p>Stay updated with your ConnectHub activity.</p>
+      </div>
+
+      <div class="header-actions">
+
+        <span class="unread-count">
+          {{ unreadCount }} Unread
+        </span>
+
+        <button
+          class="mark-all-btn"
+          (click)="markAllAsRead()"
+          [disabled]="unreadCount === 0">
+
+          ✓ Mark All as Read
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+    <div class="status-message" *ngIf="loading">
+
+      Loading notifications...
+
+    </div>
+
+    <!-- ERROR -->
+    <div class="status-message error" *ngIf="errorMessage">
+
+      {{ errorMessage }}
+
+      <button (click)="loadNotifications()">
+        Try Again
+      </button>
+
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div
+      class="notification-list"
+      *ngIf="!loading && !errorMessage">
+
+      <div
+        class="notification-card"
+        *ngFor="
+          let notification of notifications;
+          trackBy: trackById
+        "
+        [class.unread]="!notification.isRead"
+        (click)="markAsRead(notification)">
+
+        <!-- ICON -->
+        <div class="notification-icon">
+
+          {{ getIcon(notification.type) }}
+
+        </div>
+
+        <!-- CONTENT -->
+        <div class="notification-content">
+
+          <!-- MESSAGE -->
+          <h3>
+            {{ notification.message }}
+          </h3>
+
+          <!-- DATE -->
+          <p>
+            {{ notification.createdAt | date:'medium' }}
+          </p>
+
+        </div>
+
+        <!-- STATUS -->
+        <div class="notification-status">
+
+          <span
+            *ngIf="!notification.isRead"
+            class="new-dot">
+          </span>
+
+          <span
+            *ngIf="notification.isRead"
+            class="read-label">
+
+            Read
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- EMPTY -->
+      <div
+        class="empty-notifications"
+        *ngIf="notifications.length === 0">
+
+        <div class="empty-icon">🔔</div>
+
+        <h2>No Notifications Yet</h2>
+
+        <p>
+          When someone interacts with you,
+          notifications will appear here.
+        </p>
+
+        <a routerLink="/home">
+          Go to Home
+        </a>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>

@@ -1,0 +1,176 @@
+
+<div class="followers-container">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <h2>Connect<span>Hub</span></h2>
+
+    <a routerLink="/home" class="back-btn">
+      <span>←</span> Back to Home
+    </a>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- PAGE HEADER -->
+    <section class="hero-section">
+
+      <div class="hero-content">
+        <div class="hero-tag">
+          <span class="online-dot"></span>
+          YOUR COMMUNITY
+        </div>
+
+        <h1>My <span>Followers</span></h1>
+
+        <p>
+          Connect with people who follow your journey.
+          Build your network and grow together.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-icon">👥</span>
+            <div>
+              <h3>{{ users.length }}</h3>
+              <p>Total Followers</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+
+        <div class="glow-circle">
+          <span>👥</span>
+        </div>
+
+        <div class="floating-icon icon-one">✦</div>
+        <div class="floating-icon icon-two">♡</div>
+        <div class="floating-icon icon-three">+</div>
+      </div>
+
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <p class="success" *ngIf="message">
+      <span>✓</span> {{ message }}
+    </p>
+
+    <p class="error" *ngIf="error">
+      <span>!</span> {{ error }}
+    </p>
+
+    <!-- SECTION TITLE -->
+    <div class="section-heading">
+
+      <div>
+        <span class="section-label">YOUR NETWORK</span>
+        <h2>People Following You</h2>
+        <p>Discover and connect with your followers.</p>
+      </div>
+
+      <div class="follower-count">
+        <span>{{ users.length }}</span> Followers
+      </div>
+
+    </div>
+
+    <!-- USERS GRID -->
+    <div class="users-container">
+
+      <div class="user-card" *ngFor="let user of users">
+
+        <div class="card-glow"></div>
+
+        <!-- USER INFO -->
+        <div class="user-info">
+
+          <a
+            class="profile-link"
+            [routerLink]="['/profile', user.id ?? user.Id]">
+
+            <div class="avatar">
+              {{ (user.name || user.userName || 'U').charAt(0).toUpperCase() }}
+              <span class="avatar-status"></span>
+            </div>
+
+          </a>
+
+          <div class="user-details">
+
+            <h3>
+              <a
+                class="user-name"
+                [routerLink]="['/profile', user.id ?? user.Id]">
+                {{ user.name || user.userName || 'Unknown User' }}
+              </a>
+            </h3>
+
+            <p class="user-email">
+              {{ user.email || '' }}
+            </p>
+
+            <span class="member-label">
+              <span>✦</span> ConnectHub Member
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- ACTION BUTTON -->
+        <div class="card-action">
+
+          <span
+            *ngIf="user.isFriend"
+            class="following-label">
+            <span>✓</span> Friends
+          </span>
+
+          <button
+            *ngIf="!user.isFriend"
+            class="follow-btn"
+            (click)="followBack(user)">
+
+            <span>+</span> Follow Back
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div
+        class="empty"
+        *ngIf="users.length === 0 && !error">
+
+        <div class="empty-icon">👥</div>
+
+        <h3>No Followers Yet</h3>
+
+        <p>
+          Your community is waiting to grow.
+          When people follow you, they will appear here.
+        </p>
+
+        <a routerLink="/home">
+          Explore ConnectHub →
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="page-footer">
+      <span>✦</span>
+      Growing your community with ConnectHub
+    </div>
+
+  </main>
+
+</div>

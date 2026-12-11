@@ -1,0 +1,313 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #090e1a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.following-container {
+  min-height: 100vh;
+  background: #090e1a;
+  color: #edf4ff;
+  padding-bottom: 40px;
+}
+
+/* NAVBAR */
+.navbar {
+  height: 75px;
+  background: #101a2c;
+  color: #edf4ff;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+.navbar h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.navbar span {
+  color: #49c5ff;
+}
+
+.back-btn {
+  color: white;
+  text-decoration: none;
+  background: #2585ff;
+  padding: 11px 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.back-btn:hover {
+  background: #49aaff;
+  transform: translateY(-2px);
+}
+
+/* MAIN CONTENT */
+.main-content {
+  width: 100%;
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+/* HEADER */
+.following-header {
+  background: linear-gradient(135deg, #14233a, #101a2c);
+  padding: 28px;
+  margin-bottom: 25px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.following-header h2 {
+  color: #edf4ff;
+  font-size: 27px;
+  font-weight: 800;
+  margin: 0 0 9px;
+}
+
+.following-header p {
+  color: #91a3bd;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* USERS CONTAINER */
+.users-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* USER CARD */
+.user-card {
+  background: #111a2b;
+  padding: 20px 22px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 5px 18px rgba(0,0,0,0.18);
+  transition: all 0.3s ease;
+}
+
+.user-card:hover {
+  background: #172238;
+  border-color: rgba(73,197,255,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+}
+
+/* USER INFO */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* PROFILE AVATAR */
+.user-avatar {
+  width: 55px;
+  height: 55px;
+  min-width: 55px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2585ff, #49c5ff);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 23px;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(37,133,255,0.3);
+  transition: 0.3s;
+}
+
+.profile-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  flex-shrink: 0;
+}
+
+.profile-link:hover .user-avatar {
+  transform: scale(1.07);
+  box-shadow: 0 0 18px rgba(73,197,255,0.4);
+}
+
+/* USER DETAILS */
+.user-details {
+  min-width: 0;
+}
+
+.user-details h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #edf4ff;
+}
+
+.user-details p {
+  margin: 0;
+  color: #91a3bd;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.user-name {
+  color: #edf4ff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.user-name:hover {
+  color: #49c5ff;
+}
+
+/* UNFOLLOW BUTTON */
+.unfollow-btn {
+  background: rgba(239,68,68,0.12);
+  color: #ff7777;
+  border: 1px solid rgba(239,68,68,0.3);
+  padding: 11px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.unfollow-btn:hover {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(220,38,38,0.25);
+}
+
+/* EMPTY MESSAGE */
+.empty-message {
+  background: #111a2b;
+  padding: 45px 25px;
+  text-align: center;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 5px 18px rgba(0,0,0,0.18);
+}
+
+.empty-message h3 {
+  color: #edf4ff;
+  font-size: 21px;
+  margin: 0 0 10px;
+}
+
+.empty-message p {
+  color: #91a3bd;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.empty-message a {
+  display: inline-block;
+  color: white;
+  background: #2585ff;
+  text-decoration: none;
+  padding: 11px 22px;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.empty-message a:hover {
+  background: #49aaff;
+  transform: translateY(-2px);
+}
+
+/* ERROR MESSAGE */
+.error-message {
+  color: #ff7777;
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.2);
+  padding: 13px 17px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .navbar {
+    height: 68px;
+    padding: 0 5%;
+  }
+
+  .navbar h2 {
+    font-size: 21px;
+  }
+
+  .back-btn {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    margin: 22px auto;
+    padding: 0 13px;
+  }
+
+  .following-header {
+    padding: 21px;
+  }
+
+  .following-header h2 {
+    font-size: 22px;
+  }
+
+  .user-card {
+    padding: 15px;
+    gap: 10px;
+  }
+
+  .user-info {
+    gap: 11px;
+  }
+
+  .user-avatar {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    font-size: 19px;
+  }
+
+  .user-details h3 {
+    font-size: 14px;
+  }
+
+  .user-details p {
+    font-size: 11px;
+  }
+
+  .unfollow-btn {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}

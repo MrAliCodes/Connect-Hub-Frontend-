@@ -1,0 +1,80 @@
+
+<div class="following-container">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <h2>Connect<span>Hub</span></h2>
+    <a routerLink="/home" class="back-btn">Back to Home</a>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <div class="following-header">
+      <h2>People You Follow</h2>
+      <p>Manage the people you are following on ConnectHub.</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- Following Users -->
+    <div class="users-container">
+
+      <div class="user-card" *ngFor="let user of users">
+
+        <div class="user-info">
+
+          <!-- Clickable Profile Picture -->
+          <a
+            class="profile-link"
+            [routerLink]="['/profile', user.id ?? user.Id]">
+
+            <div class="user-avatar">
+              {{ (user.name || user.userName || 'U').charAt(0) }}
+            </div>
+
+          </a>
+
+          <div class="user-details">
+
+            <h3>
+              <a
+                class="user-name"
+                [routerLink]="['/profile', user.id ?? user.Id]">
+                {{ user.name || user.userName || 'Unknown User' }}
+              </a>
+            </h3>
+
+            <p>{{ user.email || '' }}</p>
+
+          </div>
+
+        </div>
+
+        <button
+          class="unfollow-btn"
+          (click)="unfollowUser(user.id ?? user.Id)">
+          Unfollow
+        </button>
+
+      </div>
+
+      <!-- Empty Message -->
+      <div class="empty-message"
+           *ngIf="users.length === 0 && !error">
+
+        <h3>No Following Yet</h3>
+        <p>You are not following anyone yet.</p>
+
+        <a routerLink="/home">Discover People</a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

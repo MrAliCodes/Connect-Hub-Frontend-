@@ -1,0 +1,1021 @@
+
+<div class="home-container">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+
+    <a routerLink="/notifications" class="notification-link">
+      <span class="bell-icon">🔔</span>
+      <span>Notifications</span>
+      <span class="notification-badge" *ngIf="unreadCount > 0">
+        {{ unreadCount }}
+      </span>
+    </a>
+
+    <a routerLink="/home" class="brand">
+      <span class="brand-icon">👥</span>
+      Connect<span class="brand-blue">Hub</span>
+    </a>
+
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <a routerLink="/youtube">
+        <span>▶</span>
+        <span>Explore</span>
+      </a>
+    </div>
+
+    <div class="nav-right">
+      <a routerLink="/home" class="nav-icon active" title="Home">⌂</a>
+      <a routerLink="/followers" class="nav-icon" title="Friends">♟</a>
+      <a routerLink="/chat" class="nav-icon" title="Messages">✉</a>
+
+      <a routerLink="/profile" class="nav-user">
+        <span>My Profile</span>
+      </a>
+
+      <button type="button" class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+
+  </nav>
+
+  <!-- MAIN DASHBOARD -->
+  <div class="main-content">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-heading">MENU</div>
+
+      <a routerLink="/home" class="sidebar-link active">
+        <span class="sidebar-icon">⌂</span>
+        <span>Home</span>
+      </a>
+
+      <a routerLink="/youtube" class="sidebar-link">
+        <span class="sidebar-icon">⌕</span>
+        <span>Explore</span>
+      </a>
+
+      <a routerLink="/profile" class="sidebar-link">
+        <span class="sidebar-icon">👤</span>
+        <span>Profile</span>
+      </a>
+
+      <a routerLink="/followers" class="sidebar-link">
+        <span class="sidebar-icon">👥</span>
+        <span>Followers</span>
+        <span class="count-badge">{{ followersCount }}</span>
+      </a>
+
+      <a routerLink="/following" class="sidebar-link">
+        <span class="sidebar-icon">➤</span>
+        <span>Following</span>
+        <span class="count-badge">{{ followingCount }}</span>
+      </a>
+
+      <a routerLink="/chat" class="sidebar-link">
+        <span class="sidebar-icon">✉</span>
+        <span>Messages</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-heading">YOUR NETWORK</div>
+
+      <div class="network-card">
+        <div class="network-icon">👥</div>
+        <div>
+          <strong>{{ followersCount }}</strong>
+          <span>Followers</span>
+        </div>
+      </div>
+
+      <div class="network-card">
+        <div class="network-icon">🌐</div>
+        <div>
+          <strong>{{ followingCount }}</strong>
+          <span>Following</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-heading">QUICK LINKS</div>
+
+      <a routerLink="/profile" class="sidebar-link">
+        <span class="sidebar-icon">⚙</span>
+        <span>My Account</span>
+      </a>
+
+      <a routerLink="/chat" class="sidebar-link">
+        <span class="sidebar-icon">💬</span>
+        <span>Chat Center</span>
+      </a>
+
+      <div class="sidebar-promo">
+        <div class="promo-icon">🚀</div>
+        <h3>Grow Your Network</h3>
+        <p>Connect with more people and share your moments.</p>
+        <a routerLink="/followers">Explore Friends →</a>
+      </div>
+
+    </aside>
+
+    <!-- CENTER FEED -->
+    <main class="feed">
+
+      <!-- WELCOME BANNER -->
+      <section class="welcome-section">
+
+        <div class="welcome-content">
+          <span class="welcome-tag">YOUR SOCIAL WORLD</span>
+          <h1>Welcome back to ConnectHub!</h1>
+          <p>
+            Share your thoughts, connect with friends and explore more.
+          </p>
+        </div>
+
+        <div class="welcome-decoration">
+          <div class="decoration-circle circle-one"></div>
+          <div class="decoration-circle circle-two"></div>
+          <div class="decoration-circle circle-three"></div>
+          <span class="welcome-emoji">🌐</span>
+        </div>
+
+      </section>
+
+      <!-- STORIES SECTION -->
+      <section class="stories-section">
+
+        <div class="stories-heading">
+          <div>
+            <h2>Stories</h2>
+            <p>Share moments that disappear after 24 hours.</p>
+          </div>
+          <span>24H</span>
+        </div>
+
+        <div class="stories-list">
+
+          <!-- YOUR STORY -->
+          <div class="story-card">
+
+       
+          </div>
+
+          <!-- CAMERA BUTTON -->
+          <div class="story-card home-camera-actions">
+
+            <button
+              type="button"
+              class="home-camera-btn"
+              (click)="openCamera()">
+
+              <span>📷</span>
+
+            </button>
+
+            <strong>Camera</strong>
+
+          </div>
+
+         
+
+          <!-- ALL USERS STORIES INCLUDING YOUR OWN -->
+          @for (story of stories; track story.id) {
+
+            <div
+              class="story-card"
+              (click)="openStory(story)">
+
+              <div class="story-avatar has-story">
+
+                <img
+                  [src]="getProfilePicture(story.profilePicture)"
+                  alt="User profile">
+
+              </div>
+
+              <strong>
+                {{ story.username || story.name || 'User' }}
+
+                @if (isCurrentUser(story.userId ?? story.UserId)) {
+                  (You)
+                }
+
+              </strong>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- STORY PREVIEW -->
+        @if (storyPreview) {
+
+          <div class="story-preview-box">
+
+            <h3>Preview Your Status</h3>
+
+            @if (selectedStoryFile?.type?.startsWith('image/')) {
+              <img [src]="storyPreview" alt="Story preview">
+            }
+
+            @if (selectedStoryFile?.type?.startsWith('video/')) {
+              <video [src]="storyPreview" controls></video>
+            }
+
+            <div class="story-preview-actions">
+
+              <button
+                type="button"
+                (click)="uploadStory()"
+                [disabled]="storyUploading">
+
+                {{ storyUploading ? 'Uploading...' : 'Share Status' }}
+
+              </button>
+
+              <button
+                type="button"
+                (click)="clearStoryPreview()">
+
+                Cancel
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- HOME CAMERA MODAL -->
+      @if (showCamera) {
+
+        <div class="home-camera-modal">
+
+          <div class="home-camera-box">
+
+            <!-- CAMERA HEADER -->
+            <div class="home-camera-header">
+
+              <div>
+                <h2>📷 Create Story</h2>
+                <p>Capture a photo or record a video</p>
+              </div>
+
+              <button
+                type="button"
+                class="camera-close-btn"
+                (click)="closeCamera()">
+
+                ×
+
+              </button>
+
+            </div>
+
+            <!-- CAMERA PREVIEW -->
+            <div class="camera-preview-area">
+
+              <video
+                #cameraVideo
+                class="home-camera-video"
+                autoplay
+                muted
+                playsinline>
+              </video>
+
+              @if (!cameraReady) {
+
+                <div class="camera-loading">
+                  <span>📷</span>
+                  <p>Starting camera...</p>
+                </div>
+
+              }
+
+              @if (isRecording) {
+
+                <div class="recording-indicator">
+                  <span class="recording-dot"></span>
+                  Recording
+                </div>
+
+              }
+
+            </div>
+
+            <!-- CAMERA CONTROLS -->
+            <div class="camera-controls">
+
+              <!-- SWITCH CAMERA -->
+              <button
+                type="button"
+                class="camera-control-btn"
+                (click)="switchCamera()"
+                [disabled]="!cameraReady || isRecording">
+
+                🔄
+                <span>Switch</span>
+
+              </button>
+
+              <!-- TAKE PHOTO -->
+              <button
+                type="button"
+                class="camera-control-btn capture-photo-btn"
+                (click)="capturePhoto()"
+                [disabled]="!cameraReady || isRecording">
+
+                📸
+                <span>Photo</span>
+
+              </button>
+
+              <!-- START VIDEO -->
+              @if (!isRecording) {
+
+                <button
+                  type="button"
+                  class="camera-control-btn record-video-btn"
+                  (click)="startVideoRecording()"
+                  [disabled]="!cameraReady">
+
+                  🔴
+                  <span>Video</span>
+
+                </button>
+
+              }
+
+              <!-- STOP VIDEO -->
+              @if (isRecording) {
+
+                <button
+                  type="button"
+                  class="camera-control-btn stop-recording-btn"
+                  (click)="stopVideoRecording()">
+
+                  ⏹
+                  <span>Stop</span>
+
+                </button>
+
+              }
+
+            </div>
+
+            <p class="camera-note">
+              Capture your moment and share it with your friends.
+            </p>
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- STORY VIEWER -->
+      @if (selectedStory) {
+
+        <div class="story-modal" (click)="closeStory()">
+
+          <div
+            class="story-viewer"
+            (click)="$event.stopPropagation()">
+
+            <div class="story-viewer-header">
+
+              <div class="story-viewer-user">
+
+                <img
+                  [src]="getProfilePicture(selectedStory.profilePicture)"
+                  alt="Profile">
+
+                <div>
+                  <strong>{{ selectedStory.username }}</strong>
+                  <small>ConnectHub Status</small>
+                </div>
+
+              </div>
+
+              <button
+                type="button"
+                (click)="closeStory()">
+                ×
+              </button>
+
+            </div>
+
+            @if (selectedStory.mediaType === 'image') {
+              <img
+                class="story-viewer-media"
+                [src]="getMediaUrl(selectedStory.mediaUrl)"
+                alt="Story">
+            }
+
+            @if (selectedStory.mediaType === 'video') {
+              <video
+                class="story-viewer-media"
+                [src]="getMediaUrl(selectedStory.mediaUrl)"
+                controls
+                autoplay>
+              </video>
+            }
+
+            @if (isCurrentUser(selectedStory.userId ?? selectedStory.UserId)) {
+              <button
+                type="button"
+                class="story-delete-btn"
+                (click)="deleteMyStory(selectedStory)">
+                Delete My Status
+              </button>
+            }
+
+            <!-- STORY REPLY BOX -->
+            <div class="story-reply-box">
+
+              <div class="story-emoji-list">
+
+                <button
+                  type="button"
+                  (click)="sendStoryEmoji('❤️')"
+                  [disabled]="storyReplySending">
+                  ❤️
+                </button>
+
+                <button
+                  type="button"
+                  (click)="sendStoryEmoji('😂')"
+                  [disabled]="storyReplySending">
+                  😂
+                </button>
+
+                <button
+                  type="button"
+                  (click)="sendStoryEmoji('😍')"
+                  [disabled]="storyReplySending">
+                  😍
+                </button>
+
+                <button
+                  type="button"
+                  (click)="sendStoryEmoji('🔥')"
+                  [disabled]="storyReplySending">
+                  🔥
+                </button>
+
+                <button
+                  type="button"
+                  (click)="sendStoryEmoji('👍')"
+                  [disabled]="storyReplySending">
+                  👍
+                </button>
+
+              </div>
+
+              <div class="story-message-input">
+
+                <input
+                  type="text"
+                  [(ngModel)]="replyMessage"
+                  placeholder="Reply to this status..."
+                  maxlength="1000"
+                  (keydown.enter)="sendStoryTextReply()">
+
+                <button
+                  type="button"
+                  [disabled]="storyReplySending || !replyMessage.trim()"
+                  (click)="sendStoryTextReply()">
+
+                  {{ storyReplySending ? '...' : '➤' }}
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- ALERTS -->
+      @if (message) {
+        <div class="alert success-alert">
+          <span>✓</span>
+          {{ message }}
+          <button type="button" (click)="message = ''">×</button>
+        </div>
+      }
+
+      @if (error) {
+        <div class="alert error-alert">
+          <span>!</span>
+          {{ error }}
+          <button type="button" (click)="error = ''">×</button>
+        </div>
+      }
+
+      <!-- CREATE POST -->
+      <section class="create-post">
+
+        <div class="create-heading">
+          <div>
+            <h2>Create a Post</h2>
+            <p>Share something with your network</p>
+          </div>
+          <span class="create-heading-icon">✎</span>
+        </div>
+
+        <textarea
+          [(ngModel)]="content"
+          placeholder="What's on your mind? Share something with your friends..."
+          rows="4">
+        </textarea>
+
+        <!-- MEDIA PREVIEW -->
+        @if (mediaPreview) {
+
+          <div class="media-preview">
+
+            @if (mediaType === 'image') {
+              <img [src]="mediaPreview" alt="Selected image">
+            }
+
+            @if (mediaType === 'video') {
+              <video [src]="mediaPreview" controls></video>
+            }
+
+            <button
+              type="button"
+              class="remove-media-btn"
+              (click)="clearMedia()">
+              ✕ Remove Media
+            </button>
+
+          </div>
+
+        }
+
+        <div class="post-actions">
+
+          <label class="media-label">
+            <span>▣</span>
+            Photo / Video
+
+            <input
+              type="file"
+              accept="image/*,video/*"
+              hidden
+              (change)="onFileSelected($event)">
+          </label>
+
+          <button
+            type="button"
+            class="publish-btn"
+            [disabled]="uploading"
+            (click)="createPost()">
+
+            @if (uploading) {
+              Publishing...
+            } @else {
+              <span>➤</span> Publish Post
+            }
+
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- POSTS HEADER -->
+      <div class="posts-heading">
+
+        <div>
+          <h2>Recent Posts</h2>
+          <p>See what's happening in your community</p>
+        </div>
+
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="loadPosts()">
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <!-- LOADING -->
+      @if (loadingPosts) {
+
+        <div class="empty-state">
+          <div class="loader"></div>
+          <h3>Loading Posts</h3>
+          <p>Please wait while we load your feed...</p>
+        </div>
+
+      }
+
+      <!-- EMPTY POSTS -->
+      @if (!loadingPosts && posts.length === 0) {
+
+        <div class="empty-state">
+          <div class="empty-icon">📝</div>
+          <h3>No Posts Yet</h3>
+          <p>Be the first to share something with your community.</p>
+        </div>
+
+      }
+
+      <!-- POSTS LOOP -->
+      @for (post of posts; track post.id) {
+
+        <article class="post-card">
+
+          <!-- POST HEADER -->
+          <div class="post-header">
+
+            <div class="post-user">
+
+              <a
+                [routerLink]="post.userId === currentUserId ? ['/profile'] : ['/profile', post.userId]"
+                class="post-profile-link">
+
+                <img
+                  [src]="getProfilePicture(post.profilePicture)"
+                  alt="Profile">
+
+              </a>
+
+              <div class="post-user-info">
+
+                <h3>
+                  <a
+                    [routerLink]="post.userId === currentUserId ? ['/profile'] : ['/profile', post.userId]"
+                    class="post-username-link">
+                    {{ post.username || 'ConnectHub User' }}
+                  </a>
+                </h3>
+
+                <span>
+                  {{ post.createdAt | date:'medium' }} · 🌐
+                </span>
+
+              </div>
+
+            </div>
+
+            @if (post.userId === currentUserId) {
+
+              <button
+                type="button"
+                class="delete-post-btn"
+                (click)="deletePost(post.id)">
+                ⋯ <span>Delete</span>
+              </button>
+
+            }
+
+          </div>
+
+          <!-- POST CONTENT -->
+          @if (post.content) {
+            <div class="post-content">
+              {{ post.content }}
+            </div>
+          }
+
+          <!-- POST IMAGE -->
+          @if (post.imageUrl && post.mediaType === 'image') {
+
+            <div class="post-media-container">
+              <img
+                class="post-media"
+                [src]="getMediaUrl(post.imageUrl)"
+                alt="Post image">
+            </div>
+
+          }
+
+          <!-- POST VIDEO -->
+          @if (post.imageUrl && post.mediaType === 'video') {
+
+            <div class="post-media-container">
+              <video
+                class="post-media"
+                [src]="getMediaUrl(post.imageUrl)"
+                controls>
+              </video>
+            </div>
+
+          }
+
+          <!-- POST STATS -->
+          <div class="post-stats">
+
+            <span class="like-stats">
+              <span class="like-reaction">♥</span>
+              {{ post.likeCount }} Likes
+            </span>
+
+            <span>
+              {{ post.comments?.length || 0 }} Comments
+            </span>
+
+          </div>
+
+          <div class="post-divider"></div>
+
+          <!-- POST BUTTONS -->
+          <div class="post-buttons">
+
+            <button
+              type="button"
+              class="post-action-btn"
+              [class.liked]="post.isLiked"
+              [disabled]="post.likeLoading"
+              (click)="toggleLike(post)">
+
+              <span>{{ post.isLiked ? '♥' : '♡' }}</span>
+              {{ post.isLiked ? 'Liked' : 'Like' }}
+
+            </button>
+
+            <button
+              type="button"
+              class="post-action-btn"
+              [class.comment-active]="showComments[post.id]"
+              (click)="toggleComments(post)">
+
+              <span>▤</span>
+              {{ showComments[post.id] ? 'Hide Comments' : 'Comment' }}
+
+            </button>
+
+          </div>
+
+          <!-- COMMENTS SECTION -->
+          @if (showComments[post.id]) {
+
+            <div class="comments-section">
+
+              @for (comment of post.comments; track comment.id) {
+
+                <div class="comment-item">
+
+                  <div class="comment-avatar">
+                    {{ (comment.username || 'U').charAt(0).toUpperCase() }}
+                  </div>
+
+                  <div class="comment-body">
+
+                    <div class="comment-bubble">
+                      <strong>
+                        {{ comment.username || 'User' }}
+                      </strong>
+                      <p>{{ comment.content }}</p>
+                    </div>
+
+                    <div class="comment-meta">
+
+                      <span>
+                        {{ comment.createdAt | date:'short' }}
+                      </span>
+
+                      <button
+                        type="button"
+                        class="delete-comment-btn"
+                        (click)="deleteComment(post, comment.id)">
+                        Delete
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              }
+
+              @if (!post.comments || post.comments.length === 0) {
+                <p class="no-comments">
+                  No comments yet. Start the conversation.
+                </p>
+              }
+
+              <!-- ADD COMMENT -->
+              <div class="add-comment">
+
+                <input
+                  type="text"
+                  [(ngModel)]="commentInputs[post.id]"
+                  placeholder="Write a comment..."
+                  (keyup.enter)="addComment(post)">
+
+                <button
+                  type="button"
+                  (click)="addComment(post)">
+                  ➤
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        </article>
+
+      }
+
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-sidebar">
+
+      <!-- PEOPLE YOU MAY KNOW -->
+      <section class="suggestions-card">
+
+        <div class="right-card-heading">
+          <div>
+            <h2>People You May Know</h2>
+            <p>Connect with other people</p>
+          </div>
+          <span class="heading-icon">👥</span>
+        </div>
+
+        @if (users.length === 0) {
+          <p class="no-users">
+            No suggestions available.
+          </p>
+        }
+
+        @for (user of users; track user.id ?? user.Id) {
+
+          <div class="suggestion-user">
+
+            <a
+              [routerLink]="['/profile', user.id ?? user.Id]"
+              class="suggestion-profile-link">
+
+              <img
+                [src]="getProfilePicture(user.profilePicture ?? user.ProfilePicture)"
+                alt="User Profile">
+
+            </a>
+
+            <div class="suggestion-info">
+
+              <h4>
+                <a
+                  [routerLink]="['/profile', user.id ?? user.Id]"
+                  class="suggestion-name-link">
+                  {{ user.username ?? user.Username ?? user.name ?? user.Name }}
+                </a>
+              </h4>
+
+              <span>ConnectHub Member</span>
+
+            </div>
+
+            <!-- FOLLOW STATUS -->
+            @if (user.followLoading) {
+
+              <button
+                class="following-btn"
+                type="button"
+                disabled>
+                Wait...
+              </button>
+
+            }
+
+            @else if (user.isFriend) {
+
+              <button
+                class="following-btn"
+                type="button"
+                disabled>
+                Friends ✓
+              </button>
+
+            }
+
+            @else if (user.isFollowing) {
+
+              <button
+                class="following-btn"
+                type="button"
+                (click)="unfollowUser(user)">
+                Following
+              </button>
+
+            }
+
+            @else if (user.isFollowedBy) {
+
+              <button
+                class="follow-btn"
+                type="button"
+                (click)="followUser(user)">
+                Follow Back
+              </button>
+
+            }
+
+            @else {
+
+              <button
+                class="follow-btn"
+                type="button"
+                (click)="followUser(user)">
+                Follow
+              </button>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- TRENDING TOPICS -->
+      <section class="trending-card">
+
+        <div class="right-card-heading">
+          <div>
+            <h2>Trending Topics</h2>
+            <p>Explore your community</p>
+          </div>
+          <span class="heading-icon">🔥</span>
+        </div>
+
+        <div class="trending-item">
+          <span>#ConnectHub</span>
+          <small>Community</small>
+        </div>
+
+        <div class="trending-item">
+          <span>#Technology</span>
+          <small>Technology</small>
+        </div>
+
+        <div class="trending-item">
+          <span>#Pakistan</span>
+          <small>Pakistan</small>
+        </div>
+
+        <div class="trending-item">
+          <span>#Developer</span>
+          <small>Development</small>
+        </div>
+
+        <div class="trending-item">
+          <span>#HappyLife</span>
+          <small>Lifestyle</small>
+        </div>
+
+      </section>
+
+      <!-- COMMUNITY CARD -->
+      <section class="community-card">
+
+        <div class="community-illustration">
+          👥
+        </div>
+
+        <h3>Join Our Community</h3>
+
+        <p>
+          Be a part of ConnectHub and connect with amazing people.
+        </p>
+
+        <a routerLink="/followers" class="community-btn">
+          Explore Friends →
+        </a>
+
+      </section>
+
+      <!-- FOOTER -->
+      <div class="footer-text">
+        © 2026 ConnectHub. All rights reserved.
+        <p>Made for connecting people 💙</p>
+      </div>
+
+    </aside>
+
+  </div>
+
+</div>

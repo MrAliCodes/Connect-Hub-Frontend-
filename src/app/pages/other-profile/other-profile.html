@@ -1,0 +1,297 @@
+
+<div class="other-profile-container">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+
+    <a routerLink="/home" class="brand">
+      <span class="brand-icon">✦</span>
+      Connect<span>Hub</span>
+    </a>
+
+    <a routerLink="/home" class="home-btn">
+      ⌂ Back to Home
+    </a>
+
+  </nav>
+
+  <main class="profile-content">
+
+    <!-- LOADING -->
+    <div class="loading-box" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading profile...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-box" *ngIf="error && !loading">
+      <h3>Unable to Open Profile</h3>
+      <p>{{ error }}</p>
+      <button (click)="refreshProfile()">Try Again</button>
+    </div>
+
+    <ng-container *ngIf="profile && !loading">
+
+      <!-- PROFILE CARD -->
+      <div class="profile-card">
+
+        <!-- COVER -->
+        <div
+          class="cover"
+          [style.backgroundImage]="profile.coverPhoto
+            ? 'url(' + getMediaUrl(profile.coverPhoto) + ')'
+            : 'linear-gradient(135deg, #172554, #2563eb, #06b6d4)'">
+
+          <div class="cover-overlay"></div>
+
+          <span class="cover-label">✦ ConnectHub Profile</span>
+
+        </div>
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+
+          <div class="avatar-wrapper">
+
+            <div class="avatar">
+
+              <img
+                *ngIf="profile.profilePicture"
+                [src]="getMediaUrl(profile.profilePicture)"
+                alt="Profile Picture">
+
+              <span *ngIf="!profile.profilePicture">
+                {{ profile.name?.charAt(0) || 'U' }}
+              </span>
+
+            </div>
+
+            <span class="online-dot"></span>
+
+          </div>
+
+          <div class="profile-details">
+
+            <h2>{{ profile.name }}</h2>
+
+            <p class="username">
+              @{{ profile.username }}
+            </p>
+
+            <p class="bio">
+              {{ profile.bio || 'No bio added yet.' }}
+            </p>
+
+            <p class="joined">
+              📅 Joined {{ profile.createdAt | date:'mediumDate' }}
+            </p>
+
+            <!-- FRIEND STATUS -->
+            <div class="follow-status">
+
+              <span *ngIf="profile.isFriend" class="status-badge friend-label">
+                ✓ Friends
+              </span>
+
+              <span
+                *ngIf="!profile.isFriend && profile.isFollowing"
+                class="status-badge following-label">
+                Following
+              </span>
+
+              <span
+                *ngIf="!profile.isFollowing && profile.isFollowedBy"
+                class="status-badge follower-label">
+                Follows You
+              </span>
+
+              <span
+                *ngIf="!profile.isFollowing && !profile.isFollowedBy"
+                class="status-badge not-following">
+                Not Following
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="stats">
+
+          <div class="stat-item">
+            <h3>{{ profile.postsCount ?? posts.length }}</h3>
+            <p>Posts</p>
+          </div>
+
+          <div class="stat-item">
+            <h3>{{ profile.followersCount || 0 }}</h3>
+            <p>Followers</p>
+          </div>
+
+          <div class="stat-item">
+            <h3>{{ profile.followingCount || 0 }}</h3>
+            <p>Following</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- POSTS SECTION -->
+      <section class="posts-section">
+
+        <div class="posts-heading">
+
+          <div>
+            <h2>{{ profile.name }}'s Posts</h2>
+            <p>Discover shared moments and memories</p>
+          </div>
+
+          <span class="post-count">
+            {{ posts.length }} Posts
+          </span>
+
+        </div>
+
+        <!-- LOADING -->
+        <div class="loading-box" *ngIf="postsLoading">
+          <div class="loader"></div>
+          <p>Loading posts...</p>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-box" *ngIf="postsError">
+          {{ postsError }}
+          <button (click)="loadPosts(currentUserId)">Try Again</button>
+        </div>
+
+        <!-- POSTS GRID -->
+        <div
+          class="posts-grid"
+          *ngIf="!postsLoading && !postsError">
+
+          <div
+            class="post-tile"
+            *ngFor="let post of posts; trackBy: trackByPostId">
+
+            <!-- IMAGE -->
+            <img
+              *ngIf="post.imageUrl && !isVideo(post)"
+              [src]="getMediaUrl(post.imageUrl)"
+              alt="Post"
+              class="tile-media"
+              loading="lazy"
+              (click)="openMedia(post)">
+
+            <!-- VIDEO -->
+            <div
+              class="video-tile"
+              *ngIf="post.imageUrl && isVideo(post)"
+              (click)="openMedia(post)">
+
+              <video
+                class="tile-media"
+                [src]="getMediaUrl(post.imageUrl)"
+                muted
+                playsinline
+                preload="metadata">
+              </video>
+
+              <span class="video-icon">▶</span>
+
+            </div>
+
+            <!-- TEXT POST -->
+            <div
+              class="text-post"
+              *ngIf="!post.imageUrl">
+
+              <span class="text-post-icon">✦</span>
+              <p>{{ post.content }}</p>
+
+            </div>
+
+            <!-- OVERLAY -->
+            <div class="post-overlay">
+
+              <div class="post-top">
+
+                <span class="post-type">
+                  {{ isVideo(post) ? '▶ VIDEO' : '✦ POST' }}
+                </span>
+
+              </div>
+
+              <div class="post-bottom">
+
+                <p class="post-caption">
+                  {{ post.content }}
+                </p>
+
+                <small>
+                  {{ post.createdAt | date:'mediumDate' }}
+                </small>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- EMPTY -->
+        <div
+          class="empty"
+          *ngIf="!postsLoading && !postsError && posts.length === 0">
+
+          <div class="empty-icon">✦</div>
+
+          <h3>No Posts Yet</h3>
+
+          <p>This user has not shared any posts.</p>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+
+  <!-- FULLSCREEN VIEWER -->
+  <div
+    class="media-viewer"
+    *ngIf="mediaViewerOpen"
+    (click)="closeMedia()">
+
+    <button
+      class="viewer-close"
+      type="button"
+      (click)="closeMedia()">
+      ✕
+    </button>
+
+    <img
+      *ngIf="!selectedMediaIsVideo"
+      [src]="selectedMedia"
+      class="viewer-media"
+      alt="Fullscreen Image"
+      (click)="$event.stopPropagation()">
+
+    <video
+      *ngIf="selectedMediaIsVideo"
+      class="viewer-media"
+      [src]="selectedMedia"
+      controls
+      autoplay
+      playsinline
+      preload="auto"
+      (click)="$event.stopPropagation()">
+    </video>
+
+  </div>
+
+</div>
